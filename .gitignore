@@ -1,0 +1,34 @@
+# Ambientes virtuais e cache Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Segredos e variáveis de ambiente
+.env
+.env.local
+.env.*.local
+
+# Bancos de dados locais (usuários, histórico, simulação)
+*.db
+*.db.*
+*.sqlite
+*.sqlite3
+
+# Logs, estado em execução e caches locais
+*.log
+FOREX/settings.json
+FOREX/live_protect.json
+FOREX/news_cache.json
+FOREX/_quinta_ids.json
+FOREX/shot_*.jpg
+
+# Pastas de backup locais
+FOREX/_backup_*/
+
+# Sistema operacional / IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mesa Institucional IA • Claude + MT5</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body class="bg-[#090d16] text-slate-200 font-sans min-h-screen p-4">
+
+  <!-- TOPO: STATUS CONTA & ATIVOS -->
+  <div class="max-w-7xl mx-auto space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-4 bg-[#111827] border border-slate-800 rounded-2xl p-4 shadow-lg">
+      <div class="flex items-center gap-3">
+        <div class="h-3 w-3 rounded-full bg-emerald-400 animate-pulse"></div>
+        <div>
+          <h1 class="text-lg font-bold text-white">Mesa Institucional IA <span class="text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 align-middle">SIMULAÇÃO</span></h1>
+          <p class="text-xs text-slate-400">Copiloto Claude Sonnet 5.5 • MetaTrader 5 Ao Vivo (só preços)</p>
+        </div>
+      </div>
+
+      <div class="flex gap-2" id="asset-tabs">
+        <button onclick="selectAsset('XAUUSD')" class="asset-btn px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40">XAUUSD</button>
+        <button onclick="selectAsset('EURUSD')" class="asset-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 border border-slate-700">EURUSD</button>
+        <button onclick="selectAsset('NAS100')" class="asset-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 border border-slate-700">NAS100</button>
+        <button onclick="selectAsset('US30')" class="asset-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 border border-slate-700">US30</button>
+      </div>
+
+      <div class="flex gap-6 text-right">
+        <div><p class="text-[11px] text-slate-400">SALDO</p><p id="bal" class="font-bold text-white text-base">$--</p></div>
+        <div><p class="text-[11px] text-slate-400">PATRIMÔNIO</p><p id="eq" class="font-bold text-emerald-400 text-base">$--</p></div>
+        <div><p class="text-[11px] text-slate-400">HOJE</p><p id="pnl-today" class="font-bold text-slate-200 text-base">$--</p></div>
+      </div>
+    </div>
+
+    <!-- MEIO: GRÁFICO + ANALISTA CLAUDE -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-8 bg-[#111827] border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-2">
+            <span id="chart-title" class="font-bold text-white">XAUUSD • M15</span>
+            <span id="poc-badge" class="text-xs px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300">POC: --</span>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="loadChart('M5')" class="px-2.5 py-1 text-xs rounded bg-slate-800 hover:bg-slate-700">M5</button>
+            <button onclick="loadChart('M15')" class="px-2.5 py-1 text-xs rounded bg-slate-800 hover:bg-slate-700">M15</button>
+            <button onclick="loadChart('H1')" class="px-2.5 py-1 text-xs rounded bg-slate-800 hover:bg-slate-700">H1</button>
+          </div>
+        </div>
+        <div id="tv-chart" class="w-full h-[420px] rounded-xl overflow-hidden"></div>
+
+        <!-- POSIÇÕES ABERTAS -->
+        <div class="border-t border-slate-800 pt-3">
+          <h3 class="text-xs font-semibold text-slate-400 uppercase mb-2">Posições Abertas (Simuladas)</h3>
+          <div id="positions-list" class="space-y-2 text-xs text-slate-400">Nenhuma ordem aberta.</div>
+        </div>
+      </div>
+
+      <!-- PAINEL DO CLAUDE -->
+      <div class="lg:col-span-4 bg-[#111827] border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-4">
+        <div class="space-y-3">
+          <div class="flex justify-between items-center">
+            <h2 class="font-bold text-white">Analista IA (Claude)</h2>
+            <button id="btn-analyze" onclick="runAnalysis()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow">
+              Analisar Agora
+            </button>
+          </div>
+
+          <div id="ai-box" class="space-y-3 text-sm">
+            <p class="text-slate-400 text-xs">Clique em "Analisar Agora" para o agente ler M15/H1/D1, Volume Profile, FVG e notícias ao vivo.</p>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-800 pt-3 space-y-2">
+          <div id="risk-badge" class="text-xs p-2.5 rounded-xl bg-slate-800/70 text-slate-300">Escudo de Risco pronto.</div>
+          <button id="btn-exec" onclick="executeOrder()" disabled class="w-full py-3 rounded-xl font-bold text-sm bg-emerald-600/30 text-emerald-300/50 cursor-not-allowed transition">
+            APROVAR E EXECUTAR (SIMULAÇÃO)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MONITOR AUTOMÁTICO -->
+    <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4">
+      <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+        <div class="flex items-center gap-2">
+          <h3 class="text-sm font-bold text-white">Monitor Automático</h3>
+          <span id="mon-pill" class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300">--</span>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span id="mon-info" class="text-slate-400">--</span>
+          <button onclick="monitorScan()" class="px-2.5 py-1 rounded bg-indigo-600/30 text-indigo-300 hover:bg-indigo-600/50">Varrer agora</button>
+          <button id="mon-toggle" onclick="monitorToggle()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700">Pausar</button>
+        </div>
+      </div>
+      <div id="mon-events" class="space-y-1 text-xs max-h-52 overflow-y-auto"></div>
+    </div>
+
+    <!-- RODAPÉ: NOTÍCIAS + EVOLUÇÃO CONTÍNUA -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4">
+        <div class="flex justify-between items-center mb-2">
+          <h3 class="text-sm font-bold text-white">Calendário & Notícias ao Vivo (USD/EUR)</h3>
+          <span id="blackout-pill" class="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Livre de notícias</span>
+        </div>
+        <div id="news-list" class="space-y-1.5 text-xs text-slate-300 max-h-44 overflow-y-auto"></div>
+      </div>
+
+      <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4">
+        <h3 class="text-sm font-bold text-white mb-2">Memória & Evolução Contínua do Agente</h3>
+        <div id="memory-box" class="space-y-1.5 text-xs text-slate-300 max-h-44 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+let currentAsset = 'XAUUSD', currentTf = 'M15', chart, candleSeries, pocLine;
+
+function initChart() {
+  const el = document.getElementById('tv-chart');
+  chart = LightweightCharts.createChart(el, {
+    layout: { background: { color: '#0b101b' }, textColor: '#94a3b8' },
+    grid: { vertLines: { color: '#1e293b' }, horzLines: { color: '#1e293b' } },
+    timeScale: { timeVisible: true, secondsVisible: false },
+  });
+  candleSeries = chart.addCandlestickSeries({ upColor: '#10b981', downColor: '#ef4444', borderVisible: false, wickUpColor: '#10b981', wickDownColor: '#ef4444' });
+}
+
+async function selectAsset(a) {
+  currentAsset = a;
+  document.querySelectorAll('.asset-btn').forEach(b => {
+    const active = b.innerText === a;
+    b.className = active
+      ? 'asset-btn px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40'
+      : 'asset-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 border border-slate-700';
+  });
+  loadChart(currentTf);
+}
+
+async function loadChart(tf = 'M15') {
+  currentTf = tf;
+  document.getElementById('chart-title').innerText = `${currentAsset} • ${tf}`;
+  const res = await fetch(`/api/chart/${currentAsset}?tf=${tf}`);
+  const data = await res.json();
+  candleSeries.setData(data.candles);
+  document.getElementById('poc-badge').innerText = `POC: ${data.poc}`;
+  if (pocLine) candleSeries.removePriceLine(pocLine);
+  pocLine = candleSeries.createPriceLine({ price: data.poc, color: '#38bdf8', lineWidth: 1, lineStyle: 2, title: 'POC' });
+}
+
+async function refreshState() {
+  const res = await fetch('/api/state');
+  const d = await res.json();
+  document.getElementById('bal').innerText = `$${d.account.balance.toFixed(2)}`;
+  document.getElementById('eq').innerText = `$${d.account.equity.toFixed(2)}`;
+  document.getElementById('pnl-today').innerText = `$${d.today.pnl_today.toFixed(2)}`;
+
+  const posEl = document.getElementById('positions-list');
+  posEl.innerHTML = d.account.open_positions.length === 0 ? 'Nenhuma ordem aberta.' : d.account.open_positions.map(p => `
+    <div class="flex items-center justify-between bg-slate-800/70 p-2 rounded-xl">
+      <span><b>${p.symbol}</b> ${p.type} ${p.volume} @ ${p.price_open} | SL ${p.sl} | TP ${p.tp}</span>
+      <div class="flex items-center gap-2">
+        <span class="${p.profit >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-bold">$${p.profit.toFixed(2)}</span>
+        <button onclick="manage(${p.ticket},'breakeven')" class="px-2 py-1 rounded bg-sky-600/30 text-sky-300">0x0</button>
+        <button onclick="manage(${p.ticket},'half')" class="px-2 py-1 rounded bg-amber-600/30 text-amber-300">50%</button>
+        <button onclick="manage(${p.ticket},'close')" class="px-2 py-1 rounded bg-rose-600/30 text-rose-300">Fechar</button>
+      </div>
+    </div>`).join('');
+
+  const pill = document.getElementById('blackout-pill');
+  pill.innerText = d.macro.is_blackout ? d.macro.blackout_reason : 'Livre de notícias';
+  pill.className = d.macro.is_blackout ? 'text-xs px-2 py-0.5 rounded bg-rose-500/20 text-rose-300' : 'text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+
+  document.getElementById('news-list').innerHTML = d.macro.calendar.map(e => `
+    <div class="flex justify-between border-b border-slate-800/60 pb-1">
+      <span><b class="${e.impact === 'High' ? 'text-rose-400' : 'text-amber-300'}">[${e.currency}]</b> ${e.title}</span>
+      <span class="text-slate-400">${e.time_brt} | Prev: ${e.forecast || '-'} | Atual: <b>${e.actual || '-'}</b></span>
+    </div>`).join('');
+
+  document.getElementById('memory-box').innerHTML = (d.memory.learned_rules.length ? d.memory.learned_rules : ['Nenhuma lição gravada ainda — os trades encerrados alimentam esta memória automaticamente.'])
+    .map(r => `<div class="bg-slate-800/50 p-2 rounded-lg">• ${r}</div>`).join('');
+
+  if (d.monitor) renderMonitor(d.monitor);
+}
+
+async function runAnalysis() {
+  const btn = document.getElementById('btn-analyze');
+  btn.innerText = 'Analisando...'; btn.disabled = true;
+  try {
+    const res = await fetch(`/api/analyze/${currentAsset}`, { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok || !data.plan) throw new Error(data.detail || 'erro na análise (a chave do Claude está no .env?)');
+    renderPlan(data);
+  } catch (e) {
+    document.getElementById('ai-box').innerHTML = `<p class="text-rose-300 text-xs">Falha: ${e.message}</p>`;
+  }
+  btn.innerText = 'Analisar Agora'; btn.disabled = false;
+}
+
+function renderPlan(data) {
+  const p = data.plan, r = data.risk;
+  const color = p.action === 'BUY' ? 'text-emerald-400' : p.action === 'SELL' ? 'text-rose-400' : 'text-amber-300';
+
+  document.getElementById('ai-box').innerHTML = `
+    <div class="flex items-center justify-between bg-slate-800/80 p-3 rounded-xl">
+      <span class="text-xl font-black ${color}">${p.action}</span>
+      <span class="text-xs text-slate-300">Confiança: <b>${p.confidence}%</b> • ${p.setup_name}</span>
+    </div>
+    <div class="grid grid-cols-3 gap-2 text-center text-xs">
+      <div class="bg-slate-800/60 p-2 rounded-lg"><p class="text-slate-400">Entrada</p><b>${p.entry}</b></div>
+      <div class="bg-slate-800/60 p-2 rounded-lg"><p class="text-rose-400">Stop Loss</p><b>${p.sl}</b></div>
+      <div class="bg-slate-800/60 p-2 rounded-lg"><p class="text-emerald-400">Alvo TP1</p><b>${p.tp1}</b></div>
+    </div>
+    <div class="text-xs space-y-2 bg-slate-900/70 p-3 rounded-xl border border-slate-800">
+      <p><b class="text-sky-300">Macro:</b> ${p.macro_summary}</p>
+      <p><b class="text-amber-300">Técnico:</b> ${p.technical_summary}</p>
+      <p><b class="text-emerald-300">Decisão:</b> ${p.decision_reason}</p>
+    </div>`;
+
+  const rb = document.getElementById('risk-badge');
+  rb.innerText = r.message;
+  rb.className = r.approved ? 'text-xs p-2.5 rounded-xl bg-emerald-500/20 text-emerald-300' : 'text-xs p-2.5 rounded-xl bg-rose-500/20 text-rose-300';
+
+  const execBtn = document.getElementById('btn-exec');
+  execBtn.disabled = !r.approved;
+  execBtn.className = r.approved
+    ? 'w-full py-3 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer shadow-lg'
+    : 'w-full py-3 rounded-xl font-bold text-sm bg-slate-800 text-slate-500 cursor-not-allowed';
+}
+
+// ---------------------------------------------------------------- monitor automático
+const KIND = {
+  SETUP: ['bg-emerald-500/20 text-emerald-300', '🔔 SETUP'], EXEC: ['bg-emerald-500/10 text-emerald-200', '✅ EXECUTADA'],
+  BLOCKED: ['bg-rose-500/10 text-rose-300', '⛔ VETADO'], WAIT: ['bg-slate-800/60 text-slate-300', '⏳ WAIT'],
+  BE: ['bg-sky-500/10 text-sky-300', '🛡️ 0x0'], CLOSED: ['bg-amber-500/10 text-amber-200', '🏁 FECHOU'],
+  LESSON: ['bg-violet-500/10 text-violet-300', '🧠 LIÇÃO'], SKIP: ['bg-slate-800/40 text-slate-400', '· PULOU'],
+  ERROR: ['bg-rose-500/20 text-rose-200', '⚠️ ERRO'], INFO: ['bg-slate-800/40 text-slate-400', 'ℹ️ INFO'],
+};
+let lastEventId = null;
+
+function beep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [880, 1320].forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = f; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.25); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.25 + 0.22);
+      o.start(ctx.currentTime + i * 0.25); o.stop(ctx.currentTime + i * 0.25 + 0.23); });
+  } catch (e) {}
+}
+
+function renderMonitor(m) {
+  const pill = document.getElementById('mon-pill');
+  pill.innerText = !m.has_key ? 'SEM CHAVE DO CLAUDE' : (m.enabled ? (m.scanning ? 'ANALISANDO…' : `LIGADO · ${m.mode}`) : 'PAUSADO');
+  pill.className = 'text-xs px-2 py-0.5 rounded ' + (!m.has_key ? 'bg-rose-500/20 text-rose-300' : m.enabled ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300');
+  document.getElementById('mon-info').innerText = `última: ${m.last_scan || '—'} · próxima: ${m.next_scan || '—'}`;
+  document.getElementById('mon-toggle').innerText = m.enabled ? 'Pausar' : 'Ligar';
+  document.getElementById('mon-events').innerHTML = (m.events || []).map(e => {
+    const [cls, tag] = KIND[e.kind] || KIND.INFO;
+    const click = e.data ? `onclick="openPlan('${e.asset}')" style="cursor:pointer"` : '';
+    return `<div ${click} class="flex gap-2 p-1.5 rounded-lg ${cls}"><span class="text-slate-500 shrink-0">${e.at}</span>
+      <b class="shrink-0">${tag}</b>${e.asset ? `<b class="shrink-0">${e.asset}</b>` : ''}<span>${e.text}</span></div>`;
+  }).join('') || '<p class="text-slate-500">Sem eventos ainda.</p>';
+  const newest = (m.events || [])[0];
+  if (newest && lastEventId !== null && newest.id > lastEventId) {
+    const fresh = m.events.filter(e => e.id > lastEventId && e.kind === 'SETUP');
+    if (fresh.length) {
+      beep();
+      if (window.Notification && Notification.permission === 'granted')
+        new Notification('Setup aprovado', { body: `${fresh[0].asset}: ${fresh[0].text}` });
+    }
+  }
+  if (newest) lastEventId = Math.max(lastEventId || 0, newest.id);
+  else if (lastEventId === null) lastEventId = 0;
+}
+
+async function openPlan(asset) {
+  await selectAsset(asset);
+  const res = await fetch(`/api/plan/${asset}`);
+  const data = await res.json();
+  if (data.plan) renderPlan(data);
+}
+
+async function monitorToggle() { await fetch('/api/monitor/toggle', { method: 'POST' }); refreshState(); }
+async function monitorScan() { await fetch('/api/monitor/scan', { method: 'POST' }); setTimeout(refreshState, 800); }
+if (window.Notification && Notification.permission === 'default') document.addEventListener('click', () => Notification.requestPermission(), { once: true });
+
+async function executeOrder() {
+  const res = await fetch(`/api/execute/${currentAsset}`, { method: 'POST' });
+  const data = await res.json();
+  alert(data.ok ? 'Ordem SIMULADA registrada (nada foi enviado à corretora).' : `Erro: ${JSON.stringify(data)}`);
+  refreshState();
+}
+
+async function manage(ticket, mode) {
+  await fetch(`/api/manage/${ticket}/${mode}`, { method: 'POST' });
+  refreshState();
+}
+
+initChart(); loadChart('M15'); refreshState();
+setInterval(refreshState, 5000);
+setInterval(() => loadChart(currentTf), 15000);
+</script>
+</body>
+</html>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Relatório do Analista · FX Analista</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{--bg:#0b0b0d;--panel:#0c0e0b;--panel-hi:#11140f;--line:#26262c;--line2:#35353d;--lime:#ff6a1a;--lime2:#ff8a3d;
+    --txt:#f5f5f7;--mut:#9b9ba5;--dim:#63636d;--buy:#35e08a;--sell:#ff4d6d;--wait:#f6c945}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(900px 520px at 78% -8%,rgba(255,106,26,.10),transparent 62%),
+      linear-gradient(rgba(255,106,26,.025) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,rgba(255,106,26,.025) 1px,transparent 1px) 0 0/44px 44px}
+  .hx{font-family:"Chakra Petch",Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em}
+  .mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+  .mut{color:var(--mut)} .buy{color:var(--buy)} .sell{color:var(--sell)} .wait{color:var(--wait)} .lime{color:var(--lime)}
+  button,select,input{font:inherit;color:inherit} button{background:none;border:0;cursor:pointer}
+  .frame{--c:16px;position:relative;padding:1px;background:linear-gradient(160deg,var(--line2),var(--line) 35%,#1d1d22 70%,var(--line2));
+    clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,var(--c) 100%,0 calc(100% - var(--c)))}
+  .frame>.in{position:relative;height:100%;padding:16px 18px;background:linear-gradient(180deg,var(--panel-hi),var(--panel) 40%);
+    clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,var(--c) 100%,0 calc(100% - var(--c)))}
+  .frame::after{content:"";position:absolute;right:0;top:0;width:calc(var(--c) + 1px);height:calc(var(--c) + 1px);
+    background:linear-gradient(225deg,var(--lime) 0 48%,transparent 52%);opacity:.75}
+  .wrap{position:relative;max-width:1500px;margin:0 auto;padding:22px 26px 50px}
+  .top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .logo{font-family:"Chakra Petch";font-weight:700;line-height:.86;margin-right:8px}
+  .logo b{display:block;font-size:34px;color:var(--lime);text-shadow:0 0 20px rgba(255,106,26,.45)}
+  .logo span{font-size:12px;letter-spacing:.32em}
+  .title{font-family:"Chakra Petch";font-size:26px;font-weight:700;letter-spacing:.06em}
+  .title small{display:block;font-family:Inter;font-size:12.5px;color:var(--mut);letter-spacing:0;font-weight:500}
+  .back{margin-left:auto;padding:9px 16px;font-family:"Chakra Petch";font-weight:700;letter-spacing:.12em;font-size:12px;color:var(--lime);
+    border:1px solid var(--line2);text-decoration:none}
+  .back:hover{border-color:var(--lime)}
+  .ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .ctl input{background:#0f0f12;border:1px solid var(--line);color:var(--txt);padding:7px 9px;font-size:13px;outline:0}
+  .seg{display:flex;gap:2px;background:#0f0f12;border:1px solid var(--line);padding:3px}
+  .seg button{padding:5px 11px;font-size:12px;font-weight:800;color:var(--mut)}
+  .seg button.on{background:var(--lime);color:#fff}
+  .sec{display:flex;align-items:center;gap:14px;margin:30px 0 14px;font-size:20px;font-weight:700}
+  .sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+  .sec .pin{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}
+  .sec small{font-family:Inter;text-transform:none;letter-spacing:0;font-size:12px;color:var(--mut);font-weight:500}
+  .head{margin-top:20px;font-size:16px;line-height:1.65;padding:16px 20px;border-left:3px solid var(--lime);background:rgba(255,106,26,.06)}
+  .head b{color:#fff}
+  .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-top:18px}
+  .kpi small{display:block;font-size:10.5px;color:var(--mut);letter-spacing:.12em;font-weight:700}
+  .kpi b{display:block;font-size:28px;margin-top:6px;font-family:"Chakra Petch"}
+  .kpi span{font-size:12px;color:var(--mut)}
+  .kpi b span{font-size:inherit;color:inherit}
+  .kpi b span.buy{color:var(--buy)} .kpi b span.sell{color:var(--sell)} .kpi b span.up{color:var(--buy)} .kpi b span.dn{color:var(--sell)}
+  .up{color:var(--buy)} .dn{color:var(--sell)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  h4{margin:0 0 12px;font-size:11px;letter-spacing:.14em;color:var(--mut);font-weight:800}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{color:var(--mut);font-size:10.5px;letter-spacing:.08em;text-align:left;padding:7px 8px;font-weight:700;border-bottom:1px solid var(--line)}
+  td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.04)}
+  td.n,th.n{text-align:right;font-family:"JetBrains Mono",monospace}
+  .bar{height:8px;background:#1a1a1f;border-radius:4px;overflow:hidden;margin-top:6px}
+  .bar i{display:block;height:100%;border-radius:4px}
+  .cause{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+  .cause:last-child{border:0}
+  .cause .t{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+  .cause .d{font-size:12.5px;color:var(--mut);margin-top:3px}
+  .cause.main .t{color:#ffb27a}
+  .week{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:10px}
+  .week .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px;font-size:11px}
+  .week .c i{display:block;width:100%;max-width:46px;border-radius:6px 6px 0 0;min-height:2px}
+  .week .c.today b{color:var(--lime)}
+  .plan{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+  .card{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#0f0f12}
+  .card .k{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10.5px;letter-spacing:.12em;font-weight:800;color:var(--mut)}
+  .card .k em{font-style:normal;padding:3px 9px;border-radius:999px;border:1px solid var(--line2);color:#ffd2b0;letter-spacing:.04em;text-transform:none}
+  .card .h{font-weight:800;font-size:15px;margin:8px 0 6px}
+  .card p{margin:0;color:#d4d4da;line-height:1.55;font-size:13px}
+  .card .o{margin-top:8px;font-size:12px;color:var(--wait)}
+  .learn li{margin:0 0 9px;line-height:1.5}
+  /* plano de ação testado */
+  .lab-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+  .lab-top .b{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#0f0f12}
+  .lab-top small{display:block;font-size:10.5px;color:var(--mut);letter-spacing:.12em;font-weight:800}
+  .lab-top b{display:block;font-family:"Chakra Petch";font-size:24px;margin-top:4px}
+  .lab-top span{font-size:12px;color:var(--mut)}
+  .act{display:grid;grid-template-columns:150px 1fr 290px;gap:18px;align-items:center;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#0f0f12;margin-bottom:12px}
+  .act.ok{border-color:rgba(53,224,138,.55);box-shadow:0 0 24px rgba(53,224,138,.08)}
+  .act.mid{border-color:rgba(246,201,69,.45)}
+  .act .v{font-family:"Chakra Petch";font-weight:700;font-size:14px;letter-spacing:.1em;padding:8px 10px;border-radius:10px;text-align:center}
+  .act.ok .v{background:rgba(53,224,138,.14);color:var(--buy)} .act.mid .v{background:rgba(246,201,69,.12);color:var(--wait)} .act.no .v{background:rgba(255,77,109,.1);color:var(--sell)}
+  .act .h{font-weight:800;font-size:15px} .act p{margin:5px 0 0;color:#cfcfd6;font-size:13px;line-height:1.5}
+  .act .why{font-size:11.5px;color:#ffb27a;margin-top:6px}
+  .act .r{font-size:12.5px;line-height:1.6} .act .r b{font-family:"JetBrains Mono",monospace}
+  .act .dd{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+  .act .dd i{font-style:normal;font-size:11px;padding:2px 7px;border-radius:6px;background:#18181c}
+  .next{padding:16px 20px;border-left:3px solid var(--buy);background:rgba(53,224,138,.06);line-height:1.65;margin-top:6px}
+  .cmp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .cmp .b{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#0f0f12}
+  .cmp small{display:block;font-size:10.5px;color:var(--mut);letter-spacing:.12em;font-weight:800}
+  .cmp b{display:block;font-family:"Chakra Petch";font-size:22px;margin-top:4px}
+  .cmp span{font-size:12px;color:var(--mut);line-height:1.5}
+  .vs{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .vs .o{color:var(--mut);text-decoration:line-through;font-size:16px}
+  @media (max-width:1100px){.cmp{grid-template-columns:1fr 1fr}}
+  .warn{padding:14px 18px;border-left:3px solid var(--wait);background:rgba(246,201,69,.06);line-height:1.6;margin-top:12px;font-size:13px}
+  @media (max-width:1100px){.act{grid-template-columns:1fr}.lab-top{grid-template-columns:1fr}}
+  .learn ul{margin:0;padding-left:18px}
+  .tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.1em;padding:2px 7px;border-radius:5px;margin-right:6px}
+  .tag.r{background:rgba(53,224,138,.13);color:var(--buy)} .tag.p{background:rgba(255,77,109,.13);color:var(--sell)} .tag.n{background:#222;color:var(--mut)}
+  .scroll{max-height:420px;overflow:auto}
+  .load{padding:40px;text-align:center;color:var(--mut)}
+  .note{font-size:12px;color:var(--mut);margin-top:10px;line-height:1.5}
+  @media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.g2,.g3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo"><b>FX</b><span>ANALISTA</span></div>
+    <div class="title">RELATÓRIO DO ANALISTA<small>o que ele fez hoje, por que acertou, por que errou e o que vai melhorar</small></div>
+    <a class="back" href="/">← VOLTAR AO ANALISTA</a>
+  </div>
+  <div class="ctl" style="margin-top:18px">
+    <input type="date" id="day" />
+    <div class="seg" id="tfs"></div>
+    <span class="mut" id="upd"></span>
+  </div>
+  <div id="out"><div class="load">Montando o relatório do dia… (leva alguns segundos: ele revê cada entrada vela a vela)</div></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const BRT = { timeZone: "America/Sao_Paulo" };
+const st = { day: "", tf: "" };
+const today = () => new Date().toLocaleDateString("sv-SE", BRT);
+const sg = (v, d = 2) => v == null ? "—" : (v > 0 ? "+" : "") + Number(v).toFixed(d);
+const cl = v => v > 0 ? "up" : v < 0 ? "dn" : "mut";
+const hh = t => new Date(t * 1000).toLocaleTimeString("pt-BR", { ...BRT, hour: "2-digit", minute: "2-digit" });
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const dl = (v, unit, d = 1) => v == null ? "" : `<span class="${cl(v)}">${v > 0 ? "▲" : v < 0 ? "▼" : "="} ${sg(v, d)}${unit}</span>`;
+
+function tfs(){
+  $("tfs").innerHTML = [["", "Todos os tempos"], ["M1", "M1"], ["M5", "M5"], ["M15", "M15"]]
+    .map(([k, t]) => `<button class="${st.tf === k ? "on" : ""}" onclick="st.tf='${k}';tfs();load()">${t}</button>`).join("");
+}
+function tbl(rows, cols){
+  return `<table><thead><tr>${cols.map(c => `<th class="${c.n ? "n" : ""}">${c.h}</th>`).join("")}</tr></thead><tbody>${
+    rows.map(r => `<tr>${cols.map(c => `<td class="${c.n ? "n" : ""}">${c.f(r)}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="${cols.length}" class="mut">sem dados</td></tr>`}</tbody></table>`;
+}
+const G = [{ h: "", f: g => esc(g.key) }, { h: "W/L", n: 1, f: g => `<span class="buy">${g.win}</span>/<span class="sell">${g.loss}</span>` },
+  { h: "ACERTO", n: 1, f: g => g.rate == null ? "—" : Math.round(g.rate) + "%" }, { h: "R/ENTRADA", n: 1, f: g => `<span class="${cl(g.exp)}">${sg(g.exp)}</span>` },
+  { h: "SALDO", n: 1, f: g => `<span class="${cl(g.r)}">${sg(g.r, 1)}R</span>` }];
+
+function cmpHtml(L){
+  if (!L || !L.compare) return "";
+  const C = L.compare, A = C.all, S = C.since, LV = C.live;
+  const hhm = new Date(C.applied_at * 1000).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const vs = (o, n, d = 2, u = "") => `<div class="vs"><span class="o">${sg(o, d)}${u}</span><b class="${cl(n)}">${sg(n, d)}${u}</b></div>`;
+  const tb = tbl(C.by_day, [{ h: "DIA", f: r => `<b>${r.day}</b>` }, { h: "ENTRADAS", n: 1, f: r => r.n },
+    { h: "ANTES R/ENTRADA", n: 1, f: r => `<span class="${cl(r.old_exp)}">${sg(r.old_exp)}</span>` },
+    { h: "DEPOIS R/ENTRADA", n: 1, f: r => `<b class="${cl(r.new_exp)}">${sg(r.new_exp)}</b>` },
+    { h: "ANTES SALDO", n: 1, f: r => `<span class="${cl(r.old_r)}">${sg(r.old_r, 1)}R</span>` },
+    { h: "DEPOIS SALDO", n: 1, f: r => `<b class="${cl(r.new_r)}">${sg(r.new_r, 1)}R</b>` },
+    { h: "DIFERENÇA", n: 1, f: r => `<b class="${cl(r.new_r - r.old_r)}">${sg(r.new_r - r.old_r, 1)}R</b>` },
+    { h: "FORAM AO ALVO 2", n: 1, f: r => `<span class="buy">${r.gained}</span>` },
+    { h: "VOLTARAM (ZERO)", n: 1, f: r => `<span class="wait">${r.lost}</span>` }]);
+  return `<div class="sec hx"><span class="pin"></span>Antes x depois da mudança<small>antes: fechava tudo no alvo 1 · depois: no alvo 1 protege e segura até o alvo 2 (aplicada em ${hhm})</small></div>
+    <div class="cmp">
+      <div class="b"><small>R POR ENTRADA (${A.n} ENTRADAS)</small>${vs(A.old_exp, A.new_exp)}<span>mesmas entradas, refeitas vela a vela nos dois jeitos</span></div>
+      <div class="b"><small>SALDO TOTAL</small>${vs(A.old_r, A.new_r, 1, "R")}<span><b class="${cl(A.new_r - A.old_r)}" style="display:inline;font-size:13px;font-family:Inter">${sg(A.new_r - A.old_r, 1)}R</b> de diferença</span></div>
+      <div class="b"><small>O QUE A MUDANÇA FEZ</small><b class="buy">${A.gained} foram ao alvo 2</b><span>+${A.gained_r}R a mais · <span class="wait">${A.lost}</span> bateram o alvo 1 e voltaram (saíram no zero em vez de levar o alvo 1: −${A.lost_r}R)</span></div>
+      <div class="b"><small>DESDE QUE FOI APLICADA (${hhm})</small><b>${S.n ? `${S.n} fechada${S.n > 1 ? "s" : ""}` : "aguardando"}</b><span>${S.n ? `antes ${sg(S.old_r, 1)}R → depois <b class="${cl(S.new_r)}" style="display:inline;font-size:12px;font-family:Inter">${sg(S.new_r, 1)}R</b>` : "nenhuma entrada fechou ainda"}${C.since_open ? ` · ${C.since_open} em andamento` : ""}<br>
+        suas ordens no MT5: ${LV.orders} enviada${LV.orders === 1 ? "" : "s"} · ${LV.protected} protegida${LV.protected === 1 ? "" : "s"} no alvo 1${LV.failed ? ` · <span class="sell">${LV.failed} falha(s) ao proteger</span>` : ""}</span></div>
+    </div>
+    <div class="frame" style="margin-top:14px"><div class="in"><h4>DIA A DIA: ANTES x DEPOIS</h4>${tb}
+      <div class="note">${S.n < 30 ? `Desde a mudança ainda são poucas entradas (${S.n}) para julgar sozinhas: a comparação que vale agora é a de cima, com as ${A.n} entradas. A linha de hoje e o quadro "desde que foi aplicada" vão crescendo ao longo dos dias.` : ""}</div></div></div>`;
+}
+async function redo(){
+  const b = $("redo"); b.disabled = true; b.textContent = "Refazendo… (alguns segundos)";
+  try { await fetch("/api/report/refresh", { method: "POST" }); } catch (e) {}
+  b.disabled = false; b.textContent = "↻ Refazer o relatório agora"; load();
+}
+async function load(quiet){
+  const day = st.day || today();
+  if (!quiet) $("out").innerHTML = `<div class="load">Montando o relatório de ${day.split("-").reverse().join("/")}… (ele revê cada entrada vela a vela)</div>`;
+  let d;
+  try { d = await (await fetch(`/api/report?day=${day}${st.tf ? "&tf=" + st.tf : ""}`, { cache: "no-store" })).json(); }
+  catch (e) { $("out").innerHTML = `<div class="load">Não consegui montar o relatório. O servidor foi reiniciado depois da atualização?</div>`; return; }
+  if (d.error) { $("out").innerHTML = `<div class="load">${esc(d.error)}</div>`; return; }
+  $("upd").textContent = "atualizado " + new Date((d.built_at || Date.now() / 1000) * 1000).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) + " · atualiza sozinho a cada 2 min";
+  const S = d.summary, P = d.yesterday, E = d.evo, C = d.causes, top = C[0];
+  if (!S.entries) { $("out").innerHTML = `<div class="load">Nenhuma entrada do analista neste dia${st.tf ? " no " + st.tf : ""}. Assim que ele marcar entradas, o relatório aparece aqui.</div>`; return; }
+
+  const headline = `Hoje o analista fez <b>${S.entries} entradas</b>${st.tf ? " no " + st.tf : ""}: <b class="buy">${S.win} wins</b> e <b class="sell">${S.loss} loss</b>
+    (${S.rate ?? "—"}% de acerto) e terminou em <b class="${cl(S.r)}">${sg(S.r, 1)}R</b>, ${sg(S.exp)}R por entrada.
+    ${top ? `A maior causa dos loss foi <b>"${esc(top.name)}"</b> (${top.pct}% dos stops).` : ""}
+    ${P.closed ? ` Ontem: ${P.rate}% de acerto e ${sg(P.exp)}R por entrada, ou seja, hoje ele está <b class="${cl(E.exp)}">${E.exp > 0 ? "melhor" : E.exp < 0 ? "pior" : "igual"}</b> por entrada.` : ""}
+    ${S.open ? ` <span class="mut">${S.open} ainda em andamento.</span>` : ""}`;
+
+  const kp = (t, v, sub) => `<div class="frame kpi"><div class="in"><small>${t}</small><b>${v}</b><span>${sub}</span></div></div>`;
+  const kpis = kp("ENTRADAS", S.entries, `ontem ${P.entries}`) + kp("WINS", `<span class="buy">${S.win}</span>`, `ontem ${P.win}`)
+    + kp("LOSS", `<span class="sell">${S.loss}</span>`, `ontem ${P.loss}`) + kp("ACERTO", (S.rate ?? "—") + "%", `ontem ${P.rate ?? "—"}% ${dl(E.rate, " pts")}`)
+    + kp("R POR ENTRADA", `<span class="${cl(S.exp)}">${sg(S.exp)}</span>`, `ontem ${sg(P.exp)} ${dl(E.exp, "", 2)}`)
+    + kp("SALDO DO DIA", `<span class="${cl(S.r)}">${sg(S.r, 1)}R</span>`, `ontem ${sg(P.r, 1)}R`);
+
+  const mx = Math.max(.1, ...d.week.map(w => Math.abs(w.exp || 0)));
+  const week = d.week.map((w, i) => `<div class="c ${i === 6 ? "today" : ""}"><span class="mono ${cl(w.exp)}">${w.exp == null ? "" : sg(w.exp)}</span>
+      <i style="height:${w.exp == null ? 2 : Math.max(3, Math.abs(w.exp) / mx * 110)}px;background:${w.exp == null ? "#26262c" : w.exp >= 0 ? "var(--buy)" : "var(--sell)"};opacity:${i === 6 ? 1 : .7}"></i>
+      <b>${w.wd}</b><span class="mut">${w.day}</span><span class="mut">${w.closed ? Math.round(w.rate) + "%" : "—"}</span></div>`).join("");
+
+  const tagOf = n => n === "rende" ? `<span class="tag r">RENDE</span>` : n === "perde" ? `<span class="tag p">PERDE</span>` : `<span class="tag n">NEUTRO</span>`;
+  const learned = d.learned.length ? `<ul>${d.learned.map(l => `<li>${tagOf(l.now)}<b>${esc(l.key)}</b> <span class="mut">(${l.kind})</span>: ${esc(l.txt)}</li>`).join("")}</ul>`
+    : `<div class="mut">Nenhuma lição nova hoje: o que ele sabia ontem continua valendo.</div>`;
+
+  const causes = C.map((c, i) => `<div class="cause ${i === 0 ? "main" : ""}"><div class="t"><span>${i === 0 ? "① " : ""}${esc(c.name)}</span><span class="mono">${c.n} · ${c.pct}%</span></div>
+      <div class="d">${esc(c.desc)}</div><div class="bar"><i style="width:${c.pct}%;background:${i === 0 ? "var(--lime)" : "var(--sell)"}"></i></div></div>`).join("") || `<div class="mut">Nenhum loss hoje.</div>`;
+
+  const plan = d.plan.map(p => `<div class="card"><div class="k">${esc(p.tipo.toUpperCase())}<em>${esc(p.status)}</em></div>
+      <div class="h">${esc(p.titulo)}</div><p>${esc(p.texto)}</p>${p.obs ? `<div class="o">⚠ ${esc(p.obs)}</div>` : ""}</div>`).join("");
+
+  const res = r => r.result === "ALVO2" ? "✅ ALVO 2" : "✅ ALVO 1";
+  const L = d.lab, CN = Object.fromEntries(C.map(c => [c.key, c]));
+  const CAUSE_NAME = { devolveu: "Deu lucro e devolveu", quase: "Chegou perto do alvo e voltou", rapido: "Zona não segurou (stop rápido)", contra: "Foi contra desde a entrada" };
+  let lab = `<div class="load">O analista está testando as ações do plano nas entradas dos últimos dias… (aparece aqui em alguns segundos)</div>`;
+  if (L && L.actions) {
+    const ok = L.actions.filter(a => a.verdict === "APROVADA"), mid = L.actions.filter(a => a.verdict === "PROMISSORA");
+    const best = ok[0] || mid[0];
+    lab = `<div class="lab-top">
+        <div class="b"><small>TESTADO EM</small><b>${L.trades} entradas</b><span>reais do analista · ${L.days.length} dias de mercado (${L.days.join(", ")}) · vela a vela</span></div>
+        <div class="b"><small>GESTÃO ATUAL (APLICADA)</small><b class="${cl(L.base.exp)}">${sg(L.base.exp)}R</b><span>por entrada · saldo ${sg(L.base.r, 1)}R</span></div>
+        <div class="b"><small>PRÓXIMA MELHORIA APROVADA</small><b class="${best ? cl(best.stats.exp) : "mut"}">${best ? sg(best.stats.exp) + "R" : "—"}</b><span>${best ? `por entrada · saldo ${sg(best.stats.r, 1)}R · ${esc(best.titulo)}` : "nenhuma outra ação bate a gestão atual: segue testando a cada hora"}</span></div>
+      </div>` + (L.applied || []).map(x => `<div class="act ok"><div class="v">✔ APLICADA</div>
+          <div><div class="h">${esc(x.titulo)}</div><p>${esc(x.faz)}</p><div class="why">ataca: Deu lucro e devolveu · aplicada em ${esc(x.since)} nas ordens do PEGUEI (MT5 demo)</div></div>
+          <div class="r">é a base de comparação agora:<br><b class="${cl(L.base.exp)}">${sg(L.base.exp)}R</b> por entrada · saldo <b>${sg(L.base.r, 1)}R</b><br>as ações abaixo precisam bater isso</div></div>`).join("") + L.actions.map(a => {
+        const c = CN[a.cause], cls = a.verdict === "APROVADA" ? "ok" : a.verdict === "PROMISSORA" ? "mid" : "no";
+        return `<div class="act ${cls}"><div class="v">${a.verdict === "APROVADA" ? "✔ " : a.verdict === "REPROVADA" ? "✖ " : "◐ "}${a.verdict}</div>
+          <div><div class="h">${esc(a.titulo)}</div><p>${esc(a.faz)}</p>
+            <div class="why">ataca: ${esc(CAUSE_NAME[a.cause] || a.cause)}${c ? ` · ${c.pct}% dos loss de hoje` : ""}</div></div>
+          <div class="r">R por entrada: <b>${sg(L.base.exp)}</b> → <b class="${cl(a.gain)}">${sg(a.stats.exp)}</b> (${a.gain >= 0 ? "+" : ""}${a.gain.toFixed(2)})<br>
+            saldo: <b>${sg(L.base.r, 1)}R</b> → <b class="${cl(a.stats.r - L.base.r)}">${sg(a.stats.r, 1)}R</b> · ${a.stats.n} entradas<br>
+            melhorou em <b>${a.days_ok} de ${a.days.length}</b> dias
+            <div class="dd">${a.days.map(x => `<i class="${x.ok ? "buy" : "sell"}">${x.day} ${sg(x.old)}→${sg(x.new)}</i>`).join("")}</div></div></div>`; }).join("")
+      + `<div class="next"><b>O que o analista está fazendo:</b> ${(L.applied || []).map(x => `<b class="buy">${esc(x.titulo)}</b> (aplicada em ${esc(x.since)})`).join(", ") || "gestão padrão"}.
+          <br>${ok.length ? ok.map(a => `<b class="buy">${esc(a.titulo)}</b>`).join(", ") + " passou no teste e está pronta para ser aplicada (precisa da sua confirmação)." : "Nenhuma outra ação bate a gestão atual ainda; ele testa de novo a cada hora."}
+          ${mid.length ? `<br>Em observação: ${mid.map(a => esc(a.titulo)).join(", ")} (melhora, mas menos que a aprovada).` : ""}
+          <br>Descartadas pelo teste: ${L.actions.filter(a => a.verdict === "REPROVADA").map(a => esc(a.titulo)).join(", ") || "nenhuma"}.</div>
+        <div class="warn">⚠ O histórico de WIN/LOSS conta <b>${sg(L.tracker.exp)}R por entrada</b> porque, depois do alvo 1, ele paga o alvo 2 se chegar lá e o alvo 1 se voltar. Na prática não dá para ter os dois:
+          com a gestão aplicada (no alvo 1 protege e segura até o alvo 2) o real é <b>${sg(L.base.exp)}R</b>. Por isso o laboratório testa tudo do jeito real.</div>
+        <div class="note">O laboratório refaz o teste sozinho a cada hora, com as entradas novas. Última vez: ${new Date(L.at * 1000).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}.</div>`;
+  }
+  $("out").innerHTML = `
+    <div class="head">${headline}</div>
+    <div class="kpis">${kpis}</div>
+    ${cmpHtml(d.lab)}
+
+    <div class="sec hx"><span class="pin"></span>Evolução<small>ele está melhorando? R por entrada de cada dia (acima de zero = ganhou)</small></div>
+    <div class="g2">
+      <div class="frame"><div class="in"><h4>ÚLTIMOS 7 DIAS · R POR ENTRADA E ACERTO</h4><div class="week">${week}</div></div></div>
+      <div class="frame"><div class="in learn"><h4>O QUE ELE APRENDEU HOJE (MEMÓRIA DE 30 DIAS · ${d.memory_total} ENTRADAS)</h4>${learned}
+        <div class="note">"Aprendeu" = o grupo ganhou amostra suficiente hoje para virar regra na memória. "Mudou" = era bom e virou ruim, ou o contrário.
+        A memória aparece para você antes de cada entrada (painel "Memória do agente").</div></div></div>
+    </div>
+
+    <div class="sec hx"><span class="pin"></span>Wins: por que acertou<small>a zona que deu a entrada</small></div>
+    <div class="g2">
+      <div class="frame"><div class="in"><h4>ZONAS QUE MAIS DERAM WIN</h4>${tbl(d.win_zones, [{ h: "ZONA", f: g => esc(g.key) }, { h: "WINS", n: 1, f: g => g.win }, { h: "R GANHO", n: 1, f: g => `<span class="up">${sg(g.r, 1)}R</span>` }])}
+        <h4 style="margin-top:18px">ZONAS QUE RENDERAM NO DIA (WINS E LOSS JUNTOS)</h4>${tbl(d.zone_good, G)}</div></div>
+      <div class="frame"><div class="in"><h4>MELHORES WINS DO DIA</h4><div class="scroll">${tbl(d.wins, [{ h: "HORA", f: r => hh(r.time) }, { h: "PAR", f: r => `<b>${r.symbol}</b> ${r.tf}` },
+        { h: "LADO", f: r => `<span class="${r.side === "COMPRA" ? "buy" : "sell"}">${r.side}</span>` }, { h: "MOTIVO", f: r => esc(r.why) + ` <span class="mut">· nota ${r.score}/6</span>` },
+        { h: "RESULTADO", f: res }, { h: "R", n: 1, f: r => `<span class="up">${sg(r.r)}</span>` }])}</div></div></div>
+    </div>
+
+    <div class="sec hx"><span class="pin"></span>Loss: por que errou<small>medido vela a vela (M1) em cada stop</small></div>
+    <div class="g2">
+      <div class="frame"><div class="in"><h4>CAUSAS DOS ${S.loss} LOSS</h4>${causes}</div></div>
+      <div class="frame"><div class="in"><h4>ZONAS QUE MAIS PERDERAM HOJE</h4>${tbl(d.zone_bad, G)}
+        <h4 style="margin-top:18px">POR NOTA DA ENTRADA</h4>${tbl(d.scores, G)}</div></div>
+    </div>
+    <div class="frame" style="margin-top:16px"><div class="in"><h4>ÚLTIMOS LOSS E A CAUSA DE CADA UM</h4><div class="scroll">${tbl(d.losses, [{ h: "HORA", f: r => hh(r.time) },
+      { h: "PAR", f: r => `<b>${r.symbol}</b> ${r.tf}` }, { h: "LADO", f: r => `<span class="${r.side === "COMPRA" ? "buy" : "sell"}">${r.side}</span>` },
+      { h: "MOTIVO DA ENTRADA", f: r => esc(r.why) + ` <span class="mut">· nota ${r.score}/6</span>` }, { h: "CAUSA DO LOSS", f: r => `<b>${esc(r.cause)}</b>` },
+      { h: "ANDOU A FAVOR", n: 1, f: r => sg(r.mfe) + "R" }, { h: "DUROU", n: 1, f: r => r.bars + " velas" }])}</div></div></div>
+
+    <div class="sec hx"><span class="pin"></span>Plano de ação<small>cada correção testada nas entradas reais: só fica a que melhora de verdade</small></div>
+    ${lab}
+
+    <div class="sec hx"><span class="pin"></span>Pontos de atenção de hoje<small>zonas, pares e notas que não foram bem no dia</small></div>
+    <div class="plan">${plan || `<div class="mut">Nada fora do normal hoje.</div>`}</div>
+
+    <div class="sec hx"><span class="pin"></span>Detalhes<small>por par, horário e tempo gráfico</small></div>
+    <div class="g3">
+      <div class="frame"><div class="in"><h4>POR PAR</h4><div class="scroll">${tbl(d.pairs, G)}</div></div></div>
+      <div class="frame"><div class="in"><h4>POR HORÁRIO (BRASÍLIA)</h4><div class="scroll">${tbl(d.hours, G)}</div></div></div>
+      <div class="frame"><div class="in"><h4>POR TEMPO GRÁFICO</h4>${tbl(d.by_tf, G)}<h4 style="margin-top:18px">POR LADO</h4>${tbl(d.by_side, G)}</div></div>
+    </div>`;
+}
+$("day").value = today(); $("day").max = today();
+$("day").addEventListener("change", e => { st.day = e.target.value; load(); });
+tfs(); load();
+setInterval(() => { if (!document.hidden && (!st.day || st.day === today())) load(true); }, 90000);
+</script>
+</body>
+</html>

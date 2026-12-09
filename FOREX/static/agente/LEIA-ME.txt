@@ -1,0 +1,26 @@
+SEU PERSONAGEM NO PAINEL
+========================
+Coloque nesta pasta UM destes arquivos (o primeiro que existir é usado):
+
+  agente.glb   -> modelo 3D (formato glTF binário). Se tiver animações chamadas
+                  Idle / Wave / Yes / No / ThumbsUp / Jump, ele reage à análise.
+  agente.png   -> imagem do personagem com FUNDO TRANSPARENTE (recomendado: em pé
+  agente.webp     ou meio corpo, uns 1000 px de altura). Ganha efeito 3D, sombra e brilho.
+
+Depois é só apertar F5 no painel. Sem arquivo aqui, aparece o trader 3D padrão (cabelo cacheado, viseira neon, jaqueta laranja).
+
+CENA PRONTA (prioridade máxima)
+  cena.jpg / cena.png / cena.webp -> a imagem inteira do seu agente no cenário.
+                  Ela ocupa o palco todo, com brilho, luz passando e partículas.
+                  Para trocar, é só substituir este arquivo e apertar F5.
+                  Apagando o cena.jpg, volta o personagem 3D.
+
+ELA OLHANDO PARA VOCÊ (opcional)
+  cena-olhando.jpg -> a MESMA personagem, no MESMO cenário, mas virada olhando para a câmera.
+                  Quando o usuário passa o mouse ou ela fala, a imagem troca suavemente para esta.
+
+VÍDEOS (deixam a personagem viva de verdade) - têm prioridade sobre as imagens
+  cena.mp4          -> ela trabalhando em loop (digitando, respirando, luzes piscando).
+  cena-olhando.mp4  -> ela parando, virando o rosto (ou levantando) e olhando para a câmera.
+                       Toca quando o usuário passa o mouse ou quando ela fala; ao sair, volta para a cena.
+  Dica: vídeos curtos (4 a 6 s) e leves (até ~8 MB), formato MP4.

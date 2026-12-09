@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>FX Analista · Entrar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{--bg:#0b0b0d;--line:#26262c;--lime:#ff6a1a;--lime2:#ff8a3d;--txt:#f5f5f7;--mut:#9b9ba5;--dim:#63636d;--sell:#ff4d6d;--buy:#35e08a}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);font-family:Inter,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  body{min-height:100vh;display:grid;grid-template-columns:1.15fr 1fr}
+  .art{position:relative;overflow:hidden;background:#000}
+  .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:40% 50%;filter:saturate(1.05)}
+  .art::after{content:"";position:absolute;inset:0;background:
+    linear-gradient(90deg,transparent 55%,rgba(11,11,13,.85) 92%,var(--bg)),
+    linear-gradient(0deg,rgba(11,11,13,.9),transparent 40%)}
+  .art .cap{position:absolute;left:40px;bottom:36px;z-index:2;max-width:440px}
+  .art .cap b{display:block;font-family:"Chakra Petch";font-size:30px;letter-spacing:.04em;line-height:1.15;text-transform:uppercase}
+  .art .cap span{display:block;margin-top:8px;color:#c9c9d0;font-size:14px;line-height:1.55}
+  .live{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;padding:5px 11px;border:1px solid rgba(255,106,26,.4);border-radius:999px;
+    font:700 11px "Chakra Petch";letter-spacing:.14em;color:var(--lime2);background:rgba(255,106,26,.08)}
+  .live i{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime);animation:p 1.6s infinite}
+  @keyframes p{50%{opacity:.35}}
+  .side{display:flex;align-items:center;justify-content:center;padding:40px 24px;position:relative}
+  .side::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(600px 400px at 70% 0%,rgba(255,106,26,.10),transparent 65%)}
+  .card{position:relative;width:100%;max-width:400px}
+  .logo{display:flex;align-items:baseline;gap:8px;font-family:"Chakra Petch";font-size:22px;letter-spacing:.1em;margin-bottom:34px}
+  .logo b{color:var(--lime)} .logo span{color:#fff;font-weight:600}
+  h1{margin:0;font-family:"Chakra Petch";font-size:26px;letter-spacing:.05em;text-transform:uppercase}
+  .sub{margin:8px 0 26px;color:var(--mut);font-size:14px;line-height:1.55}
+  label{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--mut);margin:16px 0 7px}
+  .f{position:relative}
+  input[type=text],input[type=password]{width:100%;padding:14px 15px;border-radius:12px;border:1px solid var(--line);background:#121216;color:#fff;
+    font:500 15px Inter;outline:none;transition:border-color .15s,box-shadow .15s}
+  input:focus{border-color:var(--lime);box-shadow:0 0 0 3px rgba(255,106,26,.18)}
+  .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--mut);cursor:pointer;padding:8px;font-size:12px;font-weight:700}
+  .eye:hover{color:#fff}
+  .row{display:flex;align-items:center;justify-content:space-between;margin-top:16px;font-size:13px;color:#c9c9d0}
+  .row label{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:500;letter-spacing:0;color:#c9c9d0;cursor:pointer}
+  .row input{accent-color:var(--lime);width:16px;height:16px}
+  button.go{width:100%;margin-top:24px;padding:15px;border:0;border-radius:12px;cursor:pointer;color:#1a0d05;
+    background:linear-gradient(180deg,var(--lime2),var(--lime));font:800 14px "Chakra Petch";letter-spacing:.16em;text-transform:uppercase;
+    box-shadow:0 10px 30px -10px rgba(255,106,26,.7);transition:transform .1s,filter .15s}
+  button.go:hover{filter:brightness(1.08)} button.go:active{transform:translateY(1px)} button.go:disabled{opacity:.6;cursor:wait}
+  .err{display:none;margin-top:16px;padding:11px 13px;border-radius:10px;border:1px solid rgba(255,77,109,.4);background:rgba(255,77,109,.08);color:#ff9aad;font-size:13px}
+  .note{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);color:var(--dim);font-size:12px;line-height:1.6}
+  .tag{display:inline-block;margin-bottom:14px;padding:4px 10px;border-radius:999px;background:rgba(53,224,138,.1);color:var(--buy);font:700 11px Inter;letter-spacing:.08em}
+  @media (max-width:900px){
+    body{grid-template-columns:minmax(0,1fr);grid-template-rows:240px 1fr}
+    .art,.side{min-width:0}
+    .art .cap{left:20px;right:20px;bottom:18px} .art .cap b{font-size:20px} .art .cap span{display:none}
+    .art::after{background:linear-gradient(0deg,var(--bg),rgba(11,11,13,.3) 60%,transparent)}
+    .side{padding:8px 16px 40px;align-items:flex-start} .logo{margin-bottom:22px}
+  }
+</style>
+</head>
+<body>
+  <div class="art">
+    <img src="/static/agente/cena.jpg" alt="" />
+    <div class="cap"><div class="live"><i></i>ANALISANDO O MERCADO AGORA</div>
+      <b>O analista que o mercado espera</b>
+      <span>Zonas, gatilhos de entrada, stop e alvos lidos vela a vela, 24 horas por dia.</span></div>
+  </div>
+  <div class="side"><form class="card" id="f" autocomplete="on">
+    <div class="logo"><b>FX</b><span>ANALISTA</span></div>
+    {% if setup %}
+      <div class="tag">PRIMEIRO ACESSO</div>
+      <h1>Crie seu acesso</h1>
+      <div class="sub">Esta é a conta de <b style="color:#fff">administrador</b> (a sua). Escolha o login e a senha que você vai usar para entrar.</div>
+      <label for="nm">SEU NOME</label>
+      <div class="f"><input type="text" id="nm" autocomplete="name" placeholder="Como quer ser chamado" /></div>
+    {% else %}
+      <h1>Entrar</h1>
+      <div class="sub">Acesse sua conta para ver as análises ao vivo.</div>
+    {% endif %}
+    <label for="u">LOGIN</label>
+    <div class="f"><input type="text" id="u" autocomplete="username" autocapitalize="none" spellcheck="false" required /></div>
+    <label for="p">SENHA</label>
+    <div class="f"><input type="password" id="p" autocomplete="{{ 'new-password' if setup else 'current-password' }}" required />
+      <button type="button" class="eye" onclick="eye('p',this)">MOSTRAR</button></div>
+    {% if setup %}
+      <label for="p2">REPITA A SENHA</label>
+      <div class="f"><input type="password" id="p2" autocomplete="new-password" required /></div>
+      <div class="note" style="border:0;margin-top:10px;padding:0">Mínimo de 8 caracteres. A senha fica guardada embaralhada (criptografada): nem o sistema consegue lê-la.</div>
+    {% else %}
+      <div class="row"><label><input type="checkbox" id="rm" checked /> Manter conectado neste aparelho</label></div>
+    {% endif %}
+    <div class="err" id="err"></div>
+    <button class="go" id="go" type="submit">{{ 'Criar e entrar' if setup else 'Entrar' }}</button>
+    <div class="note">Análises técnicas por regras fixas sobre as velas reais. Não é recomendação de investimento nem garantia de resultado.</div>
+  </form></div>
+<script>
+const SETUP = {{ 'true' if setup else 'false' }};
+const $ = id => document.getElementById(id);
+function eye(id, b){ const i = $(id); const s = i.type === "password"; i.type = s ? "text" : "password"; b.textContent = s ? "OCULTAR" : "MOSTRAR"; }
+function err(m){ const e = $("err"); e.textContent = m; e.style.display = m ? "block" : "none"; }
+$("f").addEventListener("submit", async ev => {
+  ev.preventDefault(); err("");
+  const body = { username: $("u").value.trim(), password: $("p").value };
+  if (SETUP) {
+    if (body.password !== $("p2").value) return err("As duas senhas não são iguais.");
+    body.name = $("nm").value.trim();
+  } else body.remember = $("rm").checked;
+  const b = $("go"); b.disabled = true;
+  try {
+    const r = await (await fetch(SETUP ? "/api/setup" : "/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
+    if (!r.ok) { err(r.error || "Não foi possível entrar."); b.disabled = false; return; }
+    const nx = new URLSearchParams(location.search).get("next");
+    location.replace(nx && nx.startsWith("/") && !nx.startsWith("//") ? nx : "/");
+  } catch (e) { err("Não consegui falar com o servidor."); b.disabled = false; }
+});
+$(SETUP ? "nm" : "u").focus();
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+FX ANALISTA — seu analista de Forex com o MetaTrader 5
+=====================================================
+
+O que é: um painel que lê o gráfico REAL do seu MetaTrader 5 e mostra zonas de compra e venda,
+entrada, stop, alvos e o LOTE para o seu risco, com chat e um analista 3D. Roda no seu PC, de graça.
+NÃO envia ordens: é só análise e marcação no gráfico.
+
+PRECISA TER
+  1. Windows 10 ou 11.
+  2. MetaTrader 5 instalado e LOGADO numa conta (pode ser conta demo de qualquer corretora).
+  3. Python 3.11 ou mais novo: https://www.python.org/downloads/
+     >> Na instalação, marque a opção "Add Python to PATH". <<
+
+INSTALAR (só na primeira vez)
+  1. Descompacte esta pasta (ex.: em Documentos\FX_Analista).
+  2. Dê dois cliques em  INSTALAR.bat  e espere terminar (uns 2 a 5 minutos).
+
+USAR (sempre)
+  1. Abra o MetaTrader 5 e deixe logado.
+  2. Dê dois cliques em  iniciar.bat  — o painel abre em  http://127.0.0.1:8000
+     (deixe a janela preta aberta enquanto usar; para fechar, feche ela).
+
+DICAS
+  • Busque qualquer par no campo de cima; os cards mostram os pares da sessão (noite/dia).
+  • Botão "FALAR COM O ANALISTA" (canto de baixo): pergunte "onde compro o ouro?", "qual o lote com 1%?",
+    "quais pares estão bons?". Tem microfone e voz.
+  • Coloque sua BANCA e RISCO % no topo: o lote é calculado com isso.
+  • Tecla F (ou botão TELA CHEIA) deixa o gráfico na tela toda.
+  • As abas de ativos (Noite, Dia, Forex, Metais, Índices, Cripto, Ações, Todos) são montadas
+    sozinhas com a lista do SEU MetaTrader — funciona com qualquer corretora.
+  • Na PRIMEIRA vez que liga, o painel baixa o histórico de todos os ativos em segundo plano
+    (uns minutos). Algum card pode demorar a aparecer nesse começo; depois fica tudo instantâneo.
+  • Personagem próprio: coloque uma imagem com fundo transparente em  static\agente\agente.png  e aperte F5.
+
+AVISO: são regiões técnicas calculadas por regras fixas. Não é recomendação nem garantia de resultado.

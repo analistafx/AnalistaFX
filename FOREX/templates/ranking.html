@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Ranking · FX Analista</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{--bg:#0b0b0d;--panel:#0c0e0b;--panel-hi:#11140f;--line:#26262c;--line2:#35353d;--lime:#ff6a1a;--lime2:#ff8a3d;
+    --txt:#f5f5f7;--mut:#9b9ba5;--dim:#63636d;--buy:#35e08a;--sell:#ff4d6d;--wait:#f6c945;--gold:#ffd166}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(900px 520px at 78% -8%,rgba(255,106,26,.10),transparent 62%),
+      linear-gradient(rgba(255,106,26,.025) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,rgba(255,106,26,.025) 1px,transparent 1px) 0 0/44px 44px}
+  .mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+  .mut{color:var(--mut)} .buy{color:var(--buy)} .sell{color:var(--sell)}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  .wrap{position:relative;max-width:1400px;margin:0 auto;padding:22px 26px 50px}
+  .top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .logo{font-family:"Chakra Petch";font-weight:700;line-height:.86;margin-right:8px}
+  .logo b{display:block;font-size:34px;color:var(--lime);text-shadow:0 0 20px rgba(255,106,26,.45)}
+  .logo span{font-size:12px;letter-spacing:.32em}
+  .title{font-family:"Chakra Petch";font-size:26px;font-weight:700;letter-spacing:.06em}
+  .title small{display:block;font-family:Inter;font-size:12.5px;color:var(--mut);letter-spacing:0;font-weight:500}
+  .back{margin-left:auto;padding:9px 16px;font-family:"Chakra Petch";font-weight:700;letter-spacing:.12em;font-size:12px;color:var(--lime);
+    border:1px solid rgba(255,255,255,.2);border-radius:999px;text-decoration:none}
+  .back:hover{border-color:var(--lime)}
+  .ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:20px}
+  .seg{display:flex;gap:2px;background:#0f0f12;border:1px solid var(--line);padding:3px;border-radius:999px}
+  .seg button{padding:6px 14px;font-size:12px;font-weight:800;color:var(--mut);border-radius:999px}
+  .seg button.on{background:var(--lime);color:#fff}
+  .nav{display:flex;align-items:center;gap:6px;margin-left:auto}
+  .nav button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#0f0f12;font-size:16px;color:#fff}
+  .nav button:disabled{opacity:.3;cursor:default}
+  .nav button:not(:disabled):hover{border-color:var(--lime)}
+  .nav .lbl{min-width:230px;text-align:center;font-family:"Chakra Petch";font-weight:700;letter-spacing:.06em;font-size:16px}
+  .nav .lbl small{display:block;font-family:Inter;font-weight:500;letter-spacing:0;font-size:11px;color:var(--mut)}
+  .nav .now{width:auto;padding:0 12px;border-radius:999px;font-size:11.5px;font-weight:800}
+  .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:20px}
+  .kpi{padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#121216,#0e0e11)}
+  .kpi small{display:block;font-size:10.5px;color:var(--mut);letter-spacing:.12em;font-weight:800}
+  .kpi b{display:block;font-size:26px;margin-top:6px;font-family:"Chakra Petch"}
+  .kpi span{font-size:12px;color:var(--mut)}
+  .kpi b span{font-size:inherit}
+  .sec{display:flex;align-items:center;gap:14px;margin:30px 0 14px;font:700 20px "Chakra Petch";letter-spacing:.08em;text-transform:uppercase}
+  .sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+  .sec .pin{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}
+  .sec small{font-family:Inter;text-transform:none;letter-spacing:0;font-size:12px;color:var(--mut);font-weight:500}
+  .box{border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#111114,#0d0d10);overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{color:var(--mut);font-size:10.5px;letter-spacing:.1em;text-align:left;padding:12px 12px;font-weight:800;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:12px 12px;border-bottom:1px solid rgba(255,255,255,.045);white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  tbody tr{cursor:pointer;transition:background .12s}
+  tbody tr:hover{background:rgba(255,106,26,.06)}
+  td.n,th.n{text-align:right;font-family:"JetBrains Mono",monospace}
+  .pos{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font:700 13px "Chakra Petch";background:#18181c;color:var(--mut)}
+  .pos.p1{background:linear-gradient(180deg,#ffe08a,#f0b429);color:#2a1a00;box-shadow:0 0 18px rgba(255,209,102,.35)}
+  .pos.p2{background:linear-gradient(180deg,#eceff4,#aab2bf);color:#1b1e24}
+  .pos.p3{background:linear-gradient(180deg,#f0b27a,#b8692e);color:#2a1400}
+  .sym{font-weight:800;font-size:14px}
+  .mv{font-size:11px;font-weight:800;margin-left:8px}
+  .mv.up{color:var(--buy)} .mv.dn{color:var(--sell)} .mv.nw{color:var(--lime2)} .mv.eq{color:var(--dim)}
+  .rate{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+  .rate i{display:block;width:70px;height:6px;border-radius:9px;background:#24242a;overflow:hidden}
+  .rate i b{display:block;height:100%;border-radius:9px}
+  .rbar{display:inline-block;height:6px;border-radius:9px;vertical-align:middle;margin-left:8px;background:var(--buy)}
+  .tag{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:#1b1b20;color:#c9c9d0;margin-right:4px}
+  .g2{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
+  .weeks{display:grid;gap:10px;padding:14px}
+  .wk{display:grid;grid-template-columns:120px 1fr 120px 110px;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#0f0f12}
+  .wk .tops span{font-size:12px;margin-right:10px}
+  .tip{margin-top:16px;padding:14px 18px;border-left:3px solid var(--lime);background:rgba(255,106,26,.06);line-height:1.6;font-size:13.5px}
+  .tip b{color:#fff}
+  .note{font-size:12px;color:var(--mut);margin-top:12px;line-height:1.55}
+  .empty{padding:40px;text-align:center;color:var(--mut)}
+  @media (max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}.nav{margin-left:0}.box{overflow-x:auto}.wk{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo"><b>FX</b><span>ANALISTA</span></div>
+    <div class="title">RANKING<small>os ativos que mais deram lucro na semana ou no mês: onde vale a pena ficar</small></div>
+    <a class="back" href="/">← VOLTAR AO ANALISTA</a>
+  </div>
+  <div class="ctl">
+    <div class="seg" id="s-mode"><button data-v="week" class="on">SEMANAL</button><button data-v="month">MENSAL</button></div>
+    <div class="seg" id="s-src"><button data-v="auto" class="on">DO ANALISTA</button><button data-v="manual">MINHAS (PEGUEI)</button></div>
+    <div class="seg" id="s-tf"><button data-v="" class="on">TODOS</button><button data-v="M1">M1</button><button data-v="M5">M5</button><button data-v="M15">M15</button></div>
+    <div class="nav"><button id="b-prev" title="Período anterior">‹</button><div class="lbl" id="lbl">…</div>
+      <button id="b-next" title="Próximo período">›</button><button class="now" id="b-now">ATUAL</button></div>
+  </div>
+  <div id="out"><div class="empty">Montando o ranking…</div></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const S = { mode: "week", src: "auto", tf: "", ref: null, d: null };
+try { const o = JSON.parse(localStorage.getItem("rk_period") || "{}"); Object.assign(S, { mode: o.mode || "week", src: o.src || "auto", tf: o.tf ?? "" }); } catch (e) {}
+const usd = v => `${v > 0 ? "+" : v < 0 ? "−" : ""}US$ ${Math.abs(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const rr = v => `${v > 0 ? "+" : ""}${Number(v).toFixed(2)}R`;
+const cl = v => v > 0 ? "buy" : v < 0 ? "sell" : "mut";
+function seg(id, key){
+  const el = $(id);
+  el.querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.v === S[key]);
+    b.onclick = () => { S[key] = b.dataset.v; if (key === "mode") S.ref = null; save(); el.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); load(); }; });
+}
+function save(){ try { localStorage.setItem("rk_period", JSON.stringify({ mode: S.mode, src: S.src, tf: S.tf })); } catch (e) {} }
+seg("s-mode", "mode"); seg("s-src", "src"); seg("s-tf", "tf");
+$("b-prev").onclick = () => { if (S.d) { S.ref = S.d.prev; load(); } };
+$("b-next").onclick = () => { if (S.d && !S.d.is_current) { S.ref = S.d.next; load(); } };
+$("b-now").onclick = () => { S.ref = null; load(); };
+
+function mv(z){
+  if (z.prev_pos == null) return `<span class="mv nw" title="não teve entradas no período anterior">NOVO</span>`;
+  const d = z.prev_pos - z.pos;
+  return d > 0 ? `<span class="mv up" title="era o ${z.prev_pos}º">▲ ${d}</span>` : d < 0 ? `<span class="mv dn" title="era o ${z.prev_pos}º">▼ ${-d}</span>` : `<span class="mv eq">=</span>`;
+}
+function rateCell(z){
+  const p = z.rate ?? 0, c = p >= 55 ? "var(--buy)" : p >= 40 ? "var(--wait)" : "var(--sell)";
+  return `<div class="rate"><span class="mono">${z.rate == null ? "—" : z.rate + "%"}</span><i><b style="width:${p}%;background:${c}"></b></i></div>`;
+}
+function table(list, maxR, worst){
+  return `<table><thead><tr><th style="width:56px">#</th><th>ATIVO</th><th class="n">ENTRADAS</th><th class="n">WIN</th><th class="n">LOSS</th><th class="n">ACERTO</th>
+    <th class="n">R TOTAL</th><th class="n">R POR ENTRADA</th><th class="n">LUCRO / PERDA</th><th>MELHOR EM</th></tr></thead><tbody>${list.map((z, i) => `
+    <tr onclick="location.href='/?s=${encodeURIComponent(z.symbol)}${z.best_tf ? "&tf=" + z.best_tf : ""}'" title="Abrir ${z.symbol} no analista">
+      <td>${worst ? `<span class="pos" style="color:var(--sell)">${i + 1}</span>` : `<span class="pos ${i < 3 ? "p" + (i + 1) : ""}">${i + 1}</span>`}</td>
+      <td><span class="sym">${z.symbol}</span>${worst ? "" : mv(z)}</td>
+      <td class="n">${z.n}</td><td class="n buy">${z.w}</td><td class="n sell">${z.l}</td><td class="n">${rateCell(z)}</td>
+      <td class="n ${cl(z.r)}" style="font-weight:700">${rr(z.r)}<span class="rbar" style="width:${Math.max(3, Math.abs(z.r) / maxR * 70)}px;background:${z.r >= 0 ? "var(--buy)" : "var(--sell)"}"></span></td>
+      <td class="n ${cl(z.exp)}">${rr(z.exp)}</td>
+      <td class="n ${cl(z.usd)}" style="font-weight:700">${usd(z.usd)}</td>
+      <td>${z.best_tf ? `<span class="tag">${z.best_tf}</span>` : ""}${z.best_side ? `<span class="tag" style="color:${z.best_side === "COMPRA" ? "var(--buy)" : "var(--sell)"}">${z.best_side === "COMPRA" ? "▲ compra" : "▼ venda"}</span>` : ""}</td>
+    </tr>`).join("")}</tbody></table>`;
+}
+async function load(){
+  const q = new URLSearchParams({ mode: S.mode, src: S.src }); if (S.tf) q.set("tf", S.tf); if (S.ref) q.set("ref", S.ref);
+  let d;
+  try { d = await (await fetch(`/api/ranking/period?${q}`, { cache: "no-store" })).json(); } catch (e) { $("out").innerHTML = `<div class="empty">Não consegui falar com o servidor.</div>`; return; }
+  S.d = d; const T = d.totals;
+  $("lbl").innerHTML = `${d.label}<small>${d.is_current ? (d.mode === "week" ? "semana atual · vai atualizando" : "mês atual · vai atualizando") : "período fechado"}</small>`;
+  $("b-next").disabled = d.is_current;
+  const who = d.src === "manual" ? "as suas entradas (PEGUEI)" : "as entradas do analista";
+  if (!T.n) { $("out").innerHTML = `<div class="empty">Nenhuma entrada fechada neste período${d.tf ? " no " + d.tf : ""} (${who}).</div>`; return; }
+  const maxR = Math.max(1, ...d.all.map(z => Math.abs(z.r)));
+  const best = d.top[0], tip = best
+    ? `<b>${best.symbol}</b> foi o destaque ${d.mode === "week" ? "da semana" : "do mês"}: <b class="buy">${rr(best.r)}</b> (${usd(best.usd)}) em ${best.n} entradas, ${best.rate ?? "—"}% de acerto${best.best_tf ? `, melhor no ${best.best_tf}` : ""}.`
+      + (d.top.length > 1 ? ` Depois vêm ${d.top.slice(1, 3).map(z => `<b>${z.symbol}</b> (${rr(z.r)})`).join(" e ")}.` : "")
+      + (d.worst.length ? ` Para evitar: <b class="sell">${d.worst[0].symbol}</b> (${rr(d.worst[0].r)}).` : "")
+      + ` ${d.is_current ? "Vale ficar de olho nesses primeiros nos próximos dias." : ""}`
+    : "Nenhum ativo terminou no lucro neste período.";
+  $("out").innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><small>ENTRADAS</small><b>${T.n}</b><span>${T.pairs} ativos · ${T.green} no lucro</span></div>
+      <div class="kpi"><small>WIN / LOSS</small><b><span class="buy">${T.w}</span> / <span class="sell">${T.l}</span></b><span>${who}</span></div>
+      <div class="kpi"><small>ACERTO</small><b>${T.rate ?? "—"}%</b><span>wins ÷ (wins + losses)</span></div>
+      <div class="kpi"><small>SALDO EM R</small><b class="${cl(T.r)}">${rr(T.r)}</b><span>1R = o risco de uma entrada</span></div>
+      <div class="kpi"><small>SALDO EM US$</small><b class="${cl(T.usd)}">${usd(T.usd)}</b><span>1R = US$ ${d.risk.toLocaleString("pt-BR")}</span></div>
+    </div>
+    <div class="tip">${tip}</div>
+    <div class="sec"><span class="pin"></span>Top 10 ${d.mode === "week" ? "da semana" : "do mês"}<small>os que mais deram lucro · ▲▼ = posição comparada ${d.mode === "week" ? "à semana" : "ao mês"} anterior · clique para abrir no analista</small></div>
+    <div class="box">${d.top.length ? table(d.top, maxR) : `<div class="empty">Nenhum ativo no lucro neste período.</div>`}</div>
+    ${d.worst.length ? `<div class="sec"><span class="pin" style="background:var(--sell);box-shadow:0 0 12px var(--sell)"></span>Evitar<small>os que mais tiraram ${d.mode === "week" ? "na semana" : "no mês"}</small></div>
+    <div class="box">${table(d.worst, maxR, true)}</div>` : ""}
+    ${d.weeks.length ? `<div class="sec"><span class="pin"></span>Semana a semana<small>como o mês foi andando e quem liderou cada semana</small></div>
+    <div class="box"><div class="weeks">${d.weeks.map(w => `<div class="wk"><b class="mono">${w.label}</b>
+      <div class="tops">${w.top.length ? w.top.map((t, i) => `<span>${["🥇", "🥈", "🥉"][i]} <b>${t.symbol}</b> <span class="buy mono">${rr(t.r)}</span></span>`).join("") : `<span class="mut">${w.n ? "nenhum ativo no lucro" : "sem entradas"}</span>`}</div>
+      <span class="mono ${cl(w.r)}" style="text-align:right">${w.n ? rr(w.r) : "—"}</span><span class="mono ${cl(w.usd)}" style="text-align:right;font-weight:700">${w.n ? usd(w.usd) : ""}</span></div>`).join("")}</div></div>` : ""}
+    <div class="note">Período de ${d.from.split("-").reverse().join("/")} a ${d.to.split("-").reverse().join("/")} · conta ${who}, só as que já fecharam (stop, alvo 1, alvo 2 ou saída manual).
+      O US$ usa o valor guardado em cada entrada; quando não tem, usa 1R = US$ ${d.risk.toLocaleString("pt-BR")} (${d.risk_label}).</div>`;
+}
+load(); setInterval(() => { if (S.d && S.d.is_current) load(); }, 30000);
+</script>
+</body>
+</html>
